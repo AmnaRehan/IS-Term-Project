@@ -1,8 +1,8 @@
 # 🛡️ PhishGuard: AI-Based Phishing URL Classifier
 
-PhishGuard estimates whether a URL is legitimate or potentially phishing, using machine learning on features taken from the URL text. It does not visit the website.
+PhishGuard estimates whether a URL is legitimate or potentially phishing, using machine learning on features taken from the URL text. The model does not visit the website. Rule-based brand warnings, an optional page scan and QR code input support the model's result.
 
-**Live website:**  https://phishguard-cyber.streamlit.app/
+**Live website:** https://phishguard-cyber.streamlit.app
 
 ## Problem statement
 Phishing links imitate trusted services to steal passwords and personal information. Given a URL, PhishGuard estimates the probability that it is a phishing link (binary classification).
@@ -45,10 +45,17 @@ URL ──► normalise ──► (domain-only mode: reduce to domain) ──►
 Extra domains can be added to `trusted_domains.txt`, one per line.
 
 ## App features
-- Check any URL or try the built-in examples.
+- Check a URL by typing it, choosing an example or uploading a **QR code** image.
 - See phishing and legitimate probabilities and the extracted features.
-- See rule-of-thumb warning signals from the full URL. These are hints, not the model's own reasoning.
+- See rule-of-thumb warning signals from the full URL.
+- **Brand warnings** for lookalike names (`paypa1.com`), brands combined with other words (`paypal-secure.xyz`) and brands placed outside the real domain (`paypal.com.evil.xyz`).
+- **Optional page scan** for password fields, forms sending data to another domain, brand and title mismatches, hidden frames and redirects to another domain.
 - View recent checks, test metrics, ROC curves, confusion matrices and feature importance.
+
+Signals, brand warnings and page scan results are rule-based. They do not change the model's score.
+
+### Page scan safety
+Scanning is off by default. When ticked, the server requests the page. It accepts only HTTP and HTTPS on standard ports, refuses local and private network addresses (also after redirects), limits redirects, time and download size, and does not run page scripts.
 
 ## Training
 - Duplicate and missing rows are removed.
@@ -89,7 +96,7 @@ python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 
-pip install -r requirements.txt
+pip install -r requirements.txt     # includes opencv-python-headless for QR codes
 python train.py --origin-only    # only needed if outputs/phishguard_model.joblib is missing
 streamlit run app.py
 ```
@@ -101,6 +108,7 @@ The Random Forest model file (`outputs/model_random_forest.joblib`, about 243 MB
 ```
 ├── app.py          Streamlit app
 ├── features.py     URL feature extraction
+├── checks.py       brand warnings and page scan
 ├── train.py        model training and evaluation
 ├── data/           dataset
 ├── outputs/        models, metrics and plots
@@ -112,6 +120,9 @@ The Random Forest model file (`outputs/model_random_forest.joblib`, about 243 MB
 - Only the URL is analysed, not page content, certificates or domain age.
 - In domain-only mode, the model ignores the path, query, subdomains and HTTPS.
 - Phishing pages hosted on trusted or compromised domains can be missed.
+- The page scan reads only the downloaded HTML, so content created by JavaScript is not seen. A failed scan or no findings does not mean a page is safe.
+- Brand warnings cover a short list of brands and can give false alarms.
+- QR reading needs a clear image.
 - The trusted list is small and manually maintained.
 
 ## Disclaimer
