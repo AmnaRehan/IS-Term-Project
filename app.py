@@ -188,6 +188,18 @@ with tab_check:
     for col, (name, u) in zip(cols, EXAMPLES.items()):
         col.button(name, on_click=set_url, args=(u,))
 
+    qr = st.file_uploader("Or upload a QR code image", type=["png", "jpg", "jpeg"])
+    if qr is not None and st.session_state.get("last_qr") != qr.file_id:
+        import cv2
+        import numpy as np
+        st.session_state.last_qr = qr.file_id
+        img = cv2.imdecode(np.frombuffer(qr.getvalue(), np.uint8), cv2.IMREAD_COLOR)
+        data = cv2.QRCodeDetector().detectAndDecode(img)[0] if img is not None else ""
+        if data:
+            st.session_state.url_input = data
+            st.success("QR code read. Press Check URL below.")
+        else:
+            st.warning("No readable QR code found.")
     with st.form("check_form"):
         url = st.text_input("Enter a URL", key="url_input",
                             placeholder="https://example.com/login")
