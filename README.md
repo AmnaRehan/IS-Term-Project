@@ -117,7 +117,7 @@ The Random Forest model file (`outputs/model_random_forest.joblib`, about 243 MB
 
 ## Limitations
 - Many phishing URLs are missed, so a "legitimate" result is not proof of safety.
-- Only the URL is analysed, not page content, certificates or domain age.
+- Certificate details and domain age are not checked.
 - In domain-only mode, the model ignores the path, query, subdomains and HTTPS.
 - Phishing pages hosted on trusted or compromised domains can be missed.
 - The page scan reads only the downloaded HTML, so content created by JavaScript is not seen. A failed scan or no findings does not mean a page is safe.
