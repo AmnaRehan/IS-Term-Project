@@ -1,0 +1,9 @@
+data/
+.venv/
+__pycache__/
+outputs/phishguard_model.joblib
+outputs/model_random_forest.joblib
+.venv/
+
+outputs/model_random_forest.joblib
+.venv/
