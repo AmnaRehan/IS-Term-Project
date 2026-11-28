@@ -2,7 +2,7 @@
 
 PhishGuard estimates whether a URL is legitimate or potentially phishing, using machine learning on features taken from the URL text. It does not visit the website.
 
-**Live website:** 
+**Live website:**  https://phishguard-cyber.streamlit.app/
 
 ## Problem statement
 Phishing links imitate trusted services to steal passwords and personal information. Given a URL, PhishGuard estimates the probability that it is a phishing link (binary classification).
