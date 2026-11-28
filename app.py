@@ -6,6 +6,7 @@ import joblib
 import pandas as pd
 import streamlit as st
 
+from checks import brand_warnings, scan_page
 from features import extract_features, normalize_url, to_origin
 
 OUT = Path("outputs")
@@ -190,6 +191,7 @@ with tab_check:
     with st.form("check_form"):
         url = st.text_input("Enter a URL", key="url_input",
                             placeholder="https://example.com/login")
+        scan = st.checkbox("Also scan the page (the server will visit the link)")
         submitted = st.form_submit_button("Check URL", type="primary")
 
     if submitted and url.strip():
@@ -221,6 +223,25 @@ with tab_check:
             st.subheader("Signals noticed")
             for s in sig:
                 st.markdown(f"- {s}")
+
+        warnings = brand_warnings(url)
+        if warnings:
+            st.subheader("Brand warnings")
+            for w in warnings:
+                st.warning(w)
+
+        if scan:
+            st.subheader("Page scan")
+            with st.spinner("Scanning page..."):
+                findings, error = scan_page(url)
+            if error:
+                st.info(f"Could not scan: {error}. This does not mean the link is safe.")
+            elif findings:
+                for item in findings:
+                    st.warning(item)
+            else:
+                st.info("The basic scan found no warning signs. This does not prove the page is safe.")
+        st.caption("Brand warnings and page scan are rule-based and do not change the model score.")
 
         with st.expander("Extracted features"):
             st.dataframe(pd.Series(feats, name="value"))
